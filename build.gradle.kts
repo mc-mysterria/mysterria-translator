@@ -19,7 +19,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly("io.papermc.paper:paper-api:26.2.build.+")
+    compileOnly("io.papermc.paper:paper-api:26.4.build.+")
     compileOnly("me.clip:placeholderapi:2.12.2")
     compileOnly("it.pino.zelchat:zelchat-api:2.0.0-pre-31")
     compileOnly(files("libs/ChatControl-11.5.3.jar"))
@@ -54,6 +54,6 @@ tasks {
     }
 
     runServer {
-        minecraftVersion("26.3")
+        minecraftVersion("26.4")
     }
 }

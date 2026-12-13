@@ -2,7 +2,7 @@ name: MysterriaTranslator
 version: '${version}'
 author: Mysterria
 main: net.mysterria.translator.MysterriaTranslator
-api-version: '26.2'
+api-version: '26.4'
 depend: [ PlaceholderAPI ]
 softdepend: [ ZelChat, ChatControl, LibsDisguises, DiscordSRV ]
 permissions:
