@@ -1,0 +1,16 @@
+name: Release
+
+# Every push to main builds the plugin and publishes it as a GitHub release;
+# mysterria-jars then installs it on servers set to auto_install (epoch, lobby, bedwars).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    uses: mc-mysterria/.github/.github/workflows/plugin-release.yml@main
+    secrets: inherit
