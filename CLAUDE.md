@@ -1,12 +1,12 @@
 # CLAUDE.md
 
-MysterriaTranslator is a Paper 26.3 plugin (Java 25, Gradle Kotlin DSL, Lombok) that serves static translations through PlaceholderAPI (`%lang_<key>%`) and translates player chat in real time through a chain of engines (Ollama, LibreTranslate, Gemini, Google, OpenAI).
+MysterriaTranslator is a Paper 26.4 plugin (Java 25, Gradle Kotlin DSL, Lombok) that serves static translations through PlaceholderAPI (`%lang_<key>%`) and translates player chat in real time through a chain of engines (Ollama, LibreTranslate, Gemini, Google, OpenAI).
 
 ## Build
 
 ```bash
 ./gradlew build        # shaded jar in build/libs/
-./gradlew runServer    # local 26.3 test server in run/
+./gradlew runServer    # local 26.4 test server in run/
 ```
 
 ## Layout
