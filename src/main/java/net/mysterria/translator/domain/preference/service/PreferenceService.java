@@ -11,6 +11,7 @@ import org.slf4j.Logger;
 
 import java.io.File;
 import java.sql.SQLException;
+import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
@@ -27,6 +28,7 @@ public class PreferenceService {
     private final Logger logger;
     private final Map<UUID, LanguagePreference> preferences = new ConcurrentHashMap<>();
     private final ExecutorService writer = Executors.newSingleThreadExecutor(Thread.ofPlatform().name("MysterriaTranslator-Storage").factory());
+    private final Map<UUID, LanguagePreference> unsaved = new ConcurrentHashMap<>();
     private final PreferenceStorage storage;
     private volatile String defaultLanguage;
 
@@ -84,8 +86,19 @@ public class PreferenceService {
             change.accept(preference);
             return preference;
         });
-        LanguagePreference snapshot = updated.copy();
-        writer.execute(() -> storage.save(uuid, snapshot));
+        unsaved.put(uuid, updated.copy());
+        writer.execute(this::saveUnsaved);
+    }
+
+    /** Takes every waiting change at once, so a burst of them costs one write of players.yml. */
+    private void saveUnsaved() {
+        Map<UUID, LanguagePreference> batch = new HashMap<>();
+        for (UUID uuid : unsaved.keySet()) {
+            batch.put(uuid, unsaved.remove(uuid));
+        }
+        if (!batch.isEmpty()) {
+            storage.saveAll(batch);
+        }
     }
 
     public void assignLanguage(UUID uuid, String language) {

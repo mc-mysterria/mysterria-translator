@@ -11,5 +11,9 @@ public interface PreferenceStorage {
 
     void save(UUID uuid, LanguagePreference preference);
 
+    default void saveAll(Map<UUID, LanguagePreference> preferences) {
+        preferences.forEach(this::save);
+    }
+
     void close();
 }

@@ -7,6 +7,9 @@ import org.slf4j.Logger;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -45,7 +48,25 @@ public class YamlPreferenceStorage implements PreferenceStorage {
     }
 
     @Override
-    public synchronized void save(UUID uuid, LanguagePreference preference) {
+    public void save(UUID uuid, LanguagePreference preference) {
+        saveAll(Map.of(uuid, preference));
+    }
+
+    @Override
+    public synchronized void saveAll(Map<UUID, LanguagePreference> preferences) {
+        preferences.forEach(this::put);
+        // a crash in the middle of the write must leave the old file whole
+        Path target = file.toPath();
+        Path temporary = target.resolveSibling(file.getName() + ".tmp");
+        try {
+            yaml.save(temporary.toFile());
+            Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        } catch (IOException e) {
+            logger.error("Could not save {} language preferences to {}", preferences.size(), file.getName(), e);
+        }
+    }
+
+    private void put(UUID uuid, LanguagePreference preference) {
         String key = uuid.toString();
         yaml.set(key, null);
         yaml.set(key + ".lang", preference.getLanguage());
@@ -54,11 +75,6 @@ public class YamlPreferenceStorage implements PreferenceStorage {
         yaml.set(key + ".hint", preference.isHintShown());
         yaml.set(key + ".global", preference.isGlobalChatShown());
         yaml.set(key + ".discord", preference.isDiscordChatShown());
-        try {
-            yaml.save(file);
-        } catch (IOException e) {
-            logger.error("Could not save language preference of {} to {}", uuid, file.getName(), e);
-        }
     }
 
     @Override
