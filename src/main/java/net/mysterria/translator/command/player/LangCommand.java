@@ -34,15 +34,15 @@ public class LangCommand implements BasicCommand {
         CommandSender sender = source.getSender();
         String subcommand = args.length == 0 ? "status" : args[0].toLowerCase();
         if (ADMIN_SUBCOMMANDS.contains(subcommand) && !sender.hasPermission(ADMIN)) {
-            messages().send(sender, "no_permission");
+            messages().refuse(sender, "no_permission");
             return;
         }
         switch (subcommand) {
             case "status" -> asPlayer(sender, this::showStatus);
             case "help" -> {
-                messages().sendLines(sender, "help");
+                messages().send(sender, "help");
                 if (sender.hasPermission(ADMIN)) {
-                    messages().sendLines(sender, "help_admin");
+                    messages().send(sender, "help_admin");
                 }
             }
             case "toggle", "on", "off" -> asPlayer(sender, player -> toggle(player, subcommand));
@@ -54,7 +54,7 @@ public class LangCommand implements BasicCommand {
             case "list" -> messages().send(sender, "list_languages", "{langs}", String.join(", ", plugin.getLanguages().available()));
             case "reload" -> reload(sender);
             case "engines" -> showEngines(sender);
-            default -> messages().send(sender, "unknown_subcommand");
+            default -> messages().refuse(sender, "unknown_subcommand");
         }
     }
 
@@ -90,7 +90,7 @@ public class LangCommand implements BasicCommand {
         LanguagePreference preference = plugin.getPreferences().find(player.getUniqueId());
         boolean pinned = preference != null && preference.getChatLanguage() != null;
         boolean enabled = plugin.getPreferences().translationsEnabled(player.getUniqueId());
-        messages().sendLines(player, "status",
+        messages().send(player, "status",
                 "{ui}", plugin.getPreferences().language(player.getUniqueId()),
                 "{chat}", Languages.displayName(plugin.getPreferences().chatTarget(player)),
                 "{chat_mode}", messages().raw(pinned ? "chat_mode_pinned" : "chat_mode_auto"),
@@ -127,7 +127,7 @@ public class LangCommand implements BasicCommand {
 
     private void setChatLanguage(Player player, String[] args) {
         if (args.length != 2) {
-            messages().send(player, "chat_usage");
+            messages().refuse(player, "chat_usage");
             return;
         }
         String code = args[1].toLowerCase();
@@ -137,7 +137,7 @@ public class LangCommand implements BasicCommand {
             return;
         }
         if (Language.translatableCodes().stream().noneMatch(known -> known.equals(code) || known.startsWith(code + "_"))) {
-            messages().send(player, "invalid_chat_lang", "{lang}", args[1]);
+            messages().refuse(player, "invalid_chat_lang", "{lang}", args[1]);
             return;
         }
         Locale locale = Languages.fromCode(code);
@@ -147,7 +147,7 @@ public class LangCommand implements BasicCommand {
 
     private void setInterfaceLanguage(Player player, String[] args) {
         if (args.length != 2 || !plugin.getLanguages().isAvailable(args[1].toLowerCase())) {
-            messages().send(player, "invalid_lang", "{lang}", args.length == 2 ? args[1] : "", "{langs}", String.join(", ", plugin.getLanguages().available()));
+            messages().refuse(player, "invalid_lang", "{lang}", args.length == 2 ? args[1] : "", "{langs}", String.join(", ", plugin.getLanguages().available()));
             return;
         }
         String language = args[1].toLowerCase();
@@ -157,15 +157,15 @@ public class LangCommand implements BasicCommand {
 
     private void setForOther(CommandSender sender, String[] args) {
         if (args.length != 3) {
-            messages().send(sender, "set_usage");
+            messages().refuse(sender, "set_usage");
             return;
         }
         Player target = Bukkit.getPlayerExact(args[1]);
         String language = args[2].toLowerCase();
         if (target == null) {
-            messages().send(sender, "player_not_found");
+            messages().refuse(sender, "player_not_found");
         } else if (!plugin.getLanguages().isAvailable(language)) {
-            messages().send(sender, "invalid_lang", "{lang}", args[2], "{langs}", String.join(", ", plugin.getLanguages().available()));
+            messages().refuse(sender, "invalid_lang", "{lang}", args[2], "{langs}", String.join(", ", plugin.getLanguages().available()));
         } else {
             plugin.getPreferences().update(target.getUniqueId(), preference -> preference.setLanguage(language));
             messages().send(sender, "set_success", "{player}", target.getName(), "{lang}", language);
@@ -174,12 +174,12 @@ public class LangCommand implements BasicCommand {
 
     private void getForOther(CommandSender sender, String[] args) {
         if (args.length != 2) {
-            messages().send(sender, "get_usage");
+            messages().refuse(sender, "get_usage");
             return;
         }
         Player target = Bukkit.getPlayerExact(args[1]);
         if (target == null) {
-            messages().send(sender, "player_not_found");
+            messages().refuse(sender, "player_not_found");
             return;
         }
         messages().send(sender, "get_success", "{player}", target.getName(),
@@ -195,21 +195,21 @@ public class LangCommand implements BasicCommand {
                     "{entries}", String.valueOf(plugin.getLanguages().entryCount()));
             return;
         }
-        messages().send(sender, "reload_failed");
-        errors.forEach(error -> messages().send(sender, "reload_error", "{error}", error));
+        messages().refuse(sender, "reload_failed");
+        errors.forEach(error -> messages().refuse(sender, "reload_error", "{error}", error));
     }
 
     private void showEngines(CommandSender sender) {
-        messages().sendLines(sender, "engines_header", "{pool}", plugin.getThreadPool().stats(),
+        messages().send(sender, "engines_header", "{pool}", plugin.getThreadPool().stats(),
                 "{cache}", String.valueOf(plugin.getTranslations().cachedTranslations()));
-        plugin.getEngines().status().forEach((engine, state) -> messages().sendLines(sender, "engines_line", "{engine}", engine, "{state}", state));
+        plugin.getEngines().status().forEach((engine, state) -> messages().send(sender, "engines_line", "{engine}", engine, "{state}", state));
     }
 
     private void asPlayer(CommandSender sender, Consumer<Player> action) {
         if (sender instanceof Player player) {
             action.accept(player);
         } else {
-            messages().send(sender, "only_players");
+            messages().refuse(sender, "only_players");
         }
     }
 

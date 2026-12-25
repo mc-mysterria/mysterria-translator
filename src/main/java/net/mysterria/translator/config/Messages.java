@@ -36,9 +36,11 @@ public class Messages {
     }
 
     public String raw(String path, String... placeholders) {
-        String message = messages.isList(path)
-                ? String.join("\n", messages.getStringList(path))
-                : messages.getString(path, "<red>Missing message '" + path + "'");
+        // the one-argument getString also looks into the jar's defaults, so a server file may lack newer keys
+        String message = messages.isList(path) ? String.join("\n", messages.getStringList(path)) : messages.getString(path);
+        if (message == null) {
+            message = "<red>Missing message '" + path + "'";
+        }
         for (int i = 0; i + 1 < placeholders.length; i += 2) {
             message = message.replace(placeholders[i], placeholders[i + 1]);
         }
@@ -50,14 +52,17 @@ public class Messages {
     }
 
     public void send(CommandSender sender, String path, String... placeholders) {
-        String prefix = messages.isList(path) ? "" : messages.getString("prefix", "");
-        sender.sendMessage(TextFormat.parse(prefix + raw(path, placeholders)));
+        send(sender, "prefix", path, placeholders);
     }
 
-    public void sendLines(CommandSender sender, String path, String... placeholders) {
-        for (String line : raw(path, placeholders).split("\n", -1)) {
-            sender.sendMessage(TextFormat.parse(line));
-        }
+    public void refuse(CommandSender sender, String path, String... placeholders) {
+        send(sender, "prefix_warning", path, placeholders);
+    }
+
+    private void send(CommandSender sender, String prefix, String path, String[] placeholders) {
+        String label = sender instanceof Player ? raw(prefix) : "";
+        raw(path, placeholders).lines().filter(line -> !line.isBlank())
+                .forEach(line -> sender.sendMessage(TextFormat.parse(label + line.strip())));
     }
 
     public void actionBar(Player player, String path, String... placeholders) {
