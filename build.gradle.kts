@@ -16,6 +16,12 @@ repositories {
     maven("https://mvn.lib.co.nz/public") {
         content { includeGroup("me.libraryaddict.disguises") }
     }
+    // Hawkeye is on no Maven repository, so its jar comes from the GitHub release.
+    ivy("https://github.com/ericlmao/hawkeye/releases/download") {
+        patternLayout { artifact("[revision]/Hawkeye-[revision].jar") }
+        metadataSources { artifact() }
+        content { includeGroup("ericlmao") }
+    }
 }
 
 dependencies {
@@ -25,6 +31,7 @@ dependencies {
     compileOnly(files("libs/ChatControl-11.5.3.jar"))
     compileOnly("com.discordsrv:discordsrv:1.30.5") { isTransitive = false }
     compileOnly("me.libraryaddict.disguises:libsdisguises:11.0.16")
+    compileOnly("ericlmao:hawkeye:26.4")
     compileOnly("org.projectlombok:lombok:1.18.44")
     annotationProcessor("org.projectlombok:lombok:1.18.44")
 }
