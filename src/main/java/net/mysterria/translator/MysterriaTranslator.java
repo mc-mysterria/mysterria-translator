@@ -10,6 +10,7 @@ import net.mysterria.translator.domain.chat.listener.BukkitChatListener;
 import net.mysterria.translator.domain.chat.listener.ChatControlListener;
 import net.mysterria.translator.domain.chat.listener.DiscordChatListener;
 import net.mysterria.translator.domain.chat.listener.ZelChatListener;
+import net.mysterria.translator.domain.chat.service.ChatLog;
 import net.mysterria.translator.domain.chat.service.ChatTranslationService;
 import net.mysterria.translator.domain.chat.service.TranslationMarker;
 import net.mysterria.translator.domain.language.placeholder.LanguagePlaceholders;
@@ -40,6 +41,7 @@ public class MysterriaTranslator extends JavaPlugin {
     private EngineChain engines;
     private TranslationService translations;
     private ChatTranslationService chat;
+    private ChatLog chatLog;
     @Getter(AccessLevel.NONE)
     private volatile TranslatorConfig settings;
     @Getter(AccessLevel.NONE)
@@ -62,6 +64,7 @@ public class MysterriaTranslator extends JavaPlugin {
         threadPool = new TranslationThreadPool(getSLF4JLogger(), config.getTranslation());
         engines = new EngineChain(this, threadPool);
         translations = new TranslationService(engines);
+        chatLog = new ChatLog(getDataPath().resolve("chat-log"), getSLF4JLogger());
         chat = new ChatTranslationService(this, translations, preferences, new TranslationMarker());
 
         List<String> errors = apply(config, true);
@@ -86,6 +89,9 @@ public class MysterriaTranslator extends JavaPlugin {
         }
         if (discordChat != null) {
             discordChat.unregister();
+        }
+        if (chatLog != null) {
+            chatLog.close();
         }
         if (threadPool != null) {
             threadPool.shutdown();

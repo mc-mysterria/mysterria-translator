@@ -4,7 +4,7 @@ author: Mysterria
 main: net.mysterria.translator.MysterriaTranslator
 api-version: '26.4'
 depend: [ PlaceholderAPI ]
-softdepend: [ ZelChat, ChatControl, LibsDisguises, DiscordSRV, Hawkeye ]
+softdepend: [ ZelChat, ChatControl, LibsDisguises, DiscordSRV ]
 permissions:
   mtranslator.admin:
     description: Manage other players' languages, reload and inspect translation engines

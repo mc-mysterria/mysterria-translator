@@ -18,7 +18,6 @@ import net.mysterria.translator.MysterriaTranslator;
 import net.mysterria.translator.config.models.ChatSettings;
 import net.mysterria.translator.domain.chat.model.PendingTranslation;
 import net.mysterria.translator.domain.chat.service.ChatTranslationService;
-import net.mysterria.translator.domain.chat.service.HawkeyeLog;
 import net.mysterria.translator.util.identity.ChatIdentity;
 import net.mysterria.translator.util.text.TextFormat;
 import org.bukkit.Bukkit;
@@ -111,11 +110,10 @@ public class ZelChatListener {
             message.setState(MessageState.CANCELLED);
             Function<Component, Component> line = rangeLine(sender, identity, chat);
             Component original = line.apply(message.getMessage());
-            String logged = identity == null ? text : "(as " + identity + ") " + text;
+            String said = text;
             Bukkit.getScheduler().runTask(plugin, () -> {
                 direct.forEach(viewer -> viewer.sendMessage(original));
-                // Hawkeye skips cancelled chat, and nearby chat is always cancelled above
-                HawkeyeLog.chat(sender, logged);
+                plugin.getChatLog().nearby(sender, identity, said);
             });
             if (pending != null) {
                 service.deliver(pending, sender, original, result -> line.apply(
