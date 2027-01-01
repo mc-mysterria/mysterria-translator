@@ -110,7 +110,11 @@ public class ZelChatListener {
             message.setState(MessageState.CANCELLED);
             Function<Component, Component> line = rangeLine(sender, identity, chat);
             Component original = line.apply(message.getMessage());
-            Bukkit.getScheduler().runTask(plugin, () -> direct.forEach(viewer -> viewer.sendMessage(original)));
+            String said = text;
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                direct.forEach(viewer -> viewer.sendMessage(original));
+                plugin.getChatLog().nearby(sender, identity, said);
+            });
             if (pending != null) {
                 service.deliver(pending, sender, original, result -> line.apply(
                         service.getMarker().decorate(Component.text(result.getTranslated()), result, chat.isZelChatHover())));
