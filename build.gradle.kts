@@ -18,7 +18,12 @@ repositories {
     }
 }
 
+val zelchat: SourceSet by sourceSets.creating
+
 dependencies {
+    "zelchatCompileOnly"("io.papermc.paper:paper-api:26.4.build.+")
+    "zelchatCompileOnly"("it.pino.zelchat:zelchat-api:2.0.0-pre-31")
+    compileOnly(zelchat.output)
     compileOnly("io.papermc.paper:paper-api:26.4.build.+")
     compileOnly("me.clip:placeholderapi:2.12.2")
     compileOnly("it.pino.zelchat:zelchat-api:2.0.0-pre-31")
@@ -30,7 +35,7 @@ dependencies {
 }
 
 group = "net.mysterria"
-version = "3.0.1"
+version = "3.0.2"
 description = "translator"
 
 java {

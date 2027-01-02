@@ -7,6 +7,7 @@ import it.pino.zelchat.api.message.state.MessageState;
 import it.pino.zelchat.api.module.ChatModule;
 import it.pino.zelchat.api.module.annotation.ChatModuleSettings;
 import it.pino.zelchat.api.module.priority.ModulePriority;
+import it.pino.zelchat.core.ZelChatPlatform;
 import me.clip.placeholderapi.PlaceholderAPI;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
@@ -28,11 +29,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
-import java.util.regex.Pattern;
 
 public class ZelChatListener {
-
-    private static final Pattern RICH_TOKEN = Pattern.compile("\\[(inv|item|ender|enderchest)]", Pattern.CASE_INSENSITIVE);
 
     private final MysterriaTranslator plugin;
     private final ChatTranslationService service;
@@ -99,7 +97,7 @@ public class ZelChatListener {
         }
 
         Set<Player> audience = range ? service.rangeAudience(sender) : service.globalAudience(sender);
-        PendingTranslation pending = RICH_TOKEN.matcher(text).find() ? null : service.plan(text, audience, sender);
+        PendingTranslation pending = !message.getContainedRenders().isEmpty() ? null : service.plan(text, audience, sender);
         Set<Player> translated = pending == null ? Set.of() : pending.recipients();
         Set<Audience> direct = new HashSet<>();
         direct.add(sender);
@@ -108,6 +106,11 @@ public class ZelChatListener {
         String identity = range ? ChatIdentity.possessed(sender) : null;
         if (range && (!chat.getZelChatRangeFormat().isEmpty() || identity != null)) {
             message.setState(MessageState.CANCELLED);
+            // ZelChat puts [item], [inv] and [ec] into the text only after the modules, and never for a cancelled message.
+            // A possessed speaker keeps the plain text: [inv] and [ec] would show the real name.
+            if (identity == null && !message.getContainedRenders().isEmpty() && ZelChatAPI.get() instanceof ZelChatPlatform zelChat) {
+                zelChat.getRenderFactory().parseAndRegisterRenders(message);
+            }
             Function<Component, Component> line = rangeLine(sender, identity, chat);
             Component original = line.apply(message.getMessage());
             String said = text;
@@ -150,7 +153,7 @@ public class ZelChatListener {
     private void translatePrivate(ChatMessage message, ChatSettings chat) {
         Player sender = message.getBukkitPlayer();
         String text = message.getRawMessage();
-        if (RICH_TOKEN.matcher(text).find()) {
+        if (!message.getContainedRenders().isEmpty()) {
             return;
         }
         List<Player> receivers = message.getChannel().getViewers().stream()
